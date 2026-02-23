@@ -1,0 +1,20 @@
+name: RDP
+on:
+  workflow_dispatch:
+jobs:
+  secure-rdp:
+    runs-on: windows-latest
+    timeout-minutes: 360
+    steps:
+      - name: Install Tailscale
+        run: |
+          Invoke-WebRequest https://pkgs.tailscale.com/stable/tailscale-setup-latest.exe -OutFile ts.exe
+          Start-Process .\ts.exe /S -Wait
+      - name: Connect Tailscale
+        run: |
+          & "$env:ProgramFiles\Tailscale\tailscale.exe" up --authkey=tskey-auth-kgkQe22KMn11CNTRL-vUX4zqdNvYXpSusR87xrYXUJ2KKsssaE --hostname=rdp-master --reset
+          $ip = & "$env:ProgramFiles\Tailscale\tailscale.exe" ip -4
+          echo "TS_IP=$ip" >> $env:GITHUB_ENV
+      - name: Keep Alive
+        run: |
+          while ($true) { Start-Sleep 300 }
